@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Fertilizer Advisor – Powered by IBM watsonx.ai</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">🌱</span>
+        <div>
+          <h1>AI Fertilizer Advisor</h1>
+          <p class="brand-sub">Powered by IBM watsonx.ai · Granite 3.0 8B Instruct</p>
+        </div>
+      </div>
+      <span class="badge-model">ibm/granite-3-8b-instruct</span>
+    </div>
+  </header>
+
+  <!-- ── Main layout ─────────────────────────────────────────────────────────── -->
+  <main class="layout">
+
+    <!-- LEFT: Form panel -->
+    <section class="panel panel-form">
+      <h2 class="panel-title">Farm Details</h2>
+      <p class="panel-desc">Fill in your crop &amp; soil information to get a personalised fertilizer plan.</p>
+
+      <form id="advisorForm" novalidate>
+
+        <!-- Crop & Season -->
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="crop">Crop Name <span class="req">*</span></label>
+            <input type="text" id="crop" name="crop" placeholder="e.g. Wheat, Rice, Tomato" required />
+          </div>
+          <div class="field">
+            <label for="season">Growing Season <span class="req">*</span></label>
+            <select id="season" name="season" required>
+              <option value="">Select season</option>
+              <option value="Kharif (Monsoon)">Kharif (Monsoon)</option>
+              <option value="Rabi (Winter)">Rabi (Winter)</option>
+              <option value="Zaid (Summer)">Zaid (Summer)</option>
+              <option value="Spring">Spring</option>
+              <option value="Autumn">Autumn</option>
+              <option value="Year-round">Year-round</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Soil type & pH -->
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="soil_type">Soil Type <span class="req">*</span></label>
+            <select id="soil_type" name="soil_type" required>
+              <option value="">Select soil type</option>
+              <option value="Alluvial Soil">Alluvial Soil</option>
+              <option value="Black Cotton Soil">Black Cotton Soil</option>
+              <option value="Red & Yellow Soil">Red &amp; Yellow Soil</option>
+              <option value="Laterite Soil">Laterite Soil</option>
+              <option value="Arid & Desert Soil">Arid &amp; Desert Soil</option>
+              <option value="Sandy Loam">Sandy Loam</option>
+              <option value="Clay Loam">Clay Loam</option>
+              <option value="Silty Loam">Silty Loam</option>
+              <option value="Peaty Soil">Peaty Soil</option>
+              <option value="Chalky Soil">Chalky Soil</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="soil_ph">Soil pH <span class="req">*</span></label>
+            <div class="ph-wrap">
+              <input type="number" id="soil_ph" name="soil_ph" min="3" max="10" step="0.1"
+                     placeholder="3.0 – 10.0" required />
+              <span class="ph-indicator" id="phIndicator">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Field size & irrigation -->
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="field_size">Field Size (acres) <span class="req">*</span></label>
+            <input type="number" id="field_size" name="field_size" min="0.1" step="0.1"
+                   placeholder="e.g. 2.5" required />
+          </div>
+          <div class="field">
+            <label for="irrigation">Irrigation Method <span class="req">*</span></label>
+            <select id="irrigation" name="irrigation" required>
+              <option value="">Select method</option>
+              <option value="Drip Irrigation">Drip Irrigation</option>
+              <option value="Sprinkler Irrigation">Sprinkler Irrigation</option>
+              <option value="Flood Irrigation">Flood Irrigation</option>
+              <option value="Furrow Irrigation">Furrow Irrigation</option>
+              <option value="Rain-fed">Rain-fed</option>
+              <option value="Manual Watering">Manual Watering</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Optional fields -->
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="previous_crop">Previous Crop <span class="optional">(optional)</span></label>
+            <input type="text" id="previous_crop" name="previous_crop" placeholder="e.g. Maize, Soybean" />
+          </div>
+          <div class="field">
+            <label for="issues">Observed Issues <span class="optional">(optional)</span></label>
+            <input type="text" id="issues" name="issues" placeholder="e.g. yellowing leaves, stunted growth" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span class="btn-text">Get Fertilizer Recommendation</span>
+          <span class="btn-spinner" id="spinner" hidden>
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </span>
+        </button>
+
+      </form>
+    </section>
+
+    <!-- RIGHT: Result panel -->
+    <section class="panel panel-result" id="resultPanel">
+      <div class="result-empty" id="resultEmpty">
+        <div class="empty-icon">🧪</div>
+        <p>Your AI-generated fertilizer plan will appear here.</p>
+        <p class="muted">Fill in the form and click <strong>Get Recommendation</strong>.</p>
+      </div>
+
+      <div id="resultContent" hidden>
+        <div class="result-header">
+          <h2 class="panel-title">Fertilizer Recommendation</h2>
+          <button class="btn-copy" id="copyBtn" title="Copy to clipboard">📋 Copy</button>
+        </div>
+        <div class="result-meta" id="resultMeta"></div>
+        <div class="result-body" id="resultBody"></div>
+      </div>
+
+      <div class="error-box" id="errorBox" hidden>
+        <span class="error-icon">⚠️</span>
+        <p id="errorMsg"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <p>AI Fertilizer Advisor &nbsp;|&nbsp; IBM watsonx.ai &nbsp;·&nbsp; ibm/granite-3-8b-instruct &nbsp;|&nbsp; For educational &amp; advisory use only</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
